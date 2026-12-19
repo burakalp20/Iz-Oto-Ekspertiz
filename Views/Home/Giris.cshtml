@@ -1,0 +1,6 @@
+@{ViewData["Title"]="Giriş";}
+<section class="narrow"><small>ÜYE GİRİŞİ</small><h1>Tekrar hoş geldiniz</h1>
+<form asp-action="Giris" method="post">
+<label>E-posta<input type="email" autocomplete="username" name="email" required maxlength="100"></label>
+<label>Parola<input type="password" autocomplete="current-password" name="password" required maxlength="100"></label>
+<button>Giriş yap →</button></form><p>Hesabınız yok mu? <a href="/Home/Kayit">Kayıt olun</a></p></section>

@@ -1,0 +1,29 @@
+@{ViewData["Title"]="Yönetim";}
+<h1>Yönetim</h1>
+<div class="grid stats"><article>Müşteri<strong>@(Db.Rows<Musteri>().Count())</strong></article>
+<article>Randevu<strong>@(Db.Rows<Randevu>().Count())</strong></article>
+<article>Toplam tahsilat<strong>@(Db.Rows<Odeme>().Where(o=>o.OdemeTarihi!=null&&o.OdemeDurumu.StartsWith("Ödendi")).Sum(o=>o.Tutar).ToString("N2")) TL</strong></article></div>
+<h2>Personel</h2>
+@foreach(var p in Db.Rows<Personel>().ToList()){
+var u=Db.Rows<Kullanici>().Single(k=>k.KullaniciId==p.KullaniciId);
+<article class="bar"><div><b>@u.Ad @u.Soyad · @p.Uzmanlik</b><p>@u.Email · @u.Telefon</p></div>
+<form method="post" asp-action="Yetki" asp-route-id="@u.KullaniciId" data-confirm="Erişim değiştirilsin mi?"><button class="ghost">@(u.Rol=="Pasif"?"Etkinleştir":"Erişimi kapat")</button></form></article>}
+<article><details><summary>+ Personel ekle</summary><form asp-action="PersonelEkle" method="post"><partial name="_User"/>
+<label>Uzmanlık<input name="uzmanlik" maxlength="100" required></label><button>Personel oluştur</button></form></details></article>
+<h2>Paketler</h2>
+@foreach(var p in Db.Rows<EkspertizPaketi>().ToList().Append(new EkspertizPaketi())){
+<article><details><summary>@(p.PaketId==0?"+ Paket ekle":p.PaketAdi+" · "+p.Fiyat.ToString("N2")+" TL")</summary>
+<form asp-action="Paket" method="post" asp-route-id="@p.PaketId" class="row">
+<label>Paket adı<input name="ad" required maxlength="100" value="@p.PaketAdi"></label>
+<label>Açıklama<input name="aciklama" required maxlength="255" value="@p.Aciklama"></label>
+<label>Fiyat (TL)<input type="number" name="fiyat" min="1" required value="@((int)p.Fiyat)"></label><button>Kaydet</button></form>
+@if(p.PaketId>0){<form asp-action="Kaldir" asp-route-id="@p.PaketId" method="post" data-confirm="Paket silinsin mi?"><button name="tur" value="Paket" class="danger">Sil</button></form>}</details></article>}
+<h2>Şubeler</h2>
+@foreach(var b in Db.Rows<Sube>().ToList().Append(new Sube())){
+<article><details><summary>@(b.SubeId==0?"+ Şube ekle":b.SubeAdi)</summary>
+<form asp-action="SubeKaydet" asp-route-id="@b.SubeId" method="post" class="row">
+<label>Şube adı<input name="ad" required maxlength="100" value="@b.SubeAdi"></label>
+<label>Adres<input name="adres" required maxlength="255" value="@b.Adres"></label>
+<label>Telefon<input name="telefon" pattern="[+]?[0-9]{10,15}" value="@b.Telefon"></label><button>Kaydet</button></form>
+@if(b.SubeId>0){<form asp-action="Kaldir" asp-route-id="@b.SubeId" method="post" data-confirm="Şube silinsin mi?"><button name="tur" value="Sube" class="danger">Sil</button></form>}</details></article>}
+

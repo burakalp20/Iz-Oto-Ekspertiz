@@ -1,0 +1,10 @@
+@model Kullanici
+@{ViewData["Title"]="Hesabım";}
+<section class="narrow"><h1>Hesabım</h1><p>@Model.Email</p>
+<form asp-action="Hesap" method="post">
+<label>Ad<input name="ad" value="@Model.Ad" required maxlength="50"></label>
+<label>Soyad<input name="soyad" value="@Model.Soyad" required maxlength="50"></label>
+<label>Telefon<input name="telefon" value="@Model.Telefon" pattern="[+]?[0-9]{10,15}" required></label>
+<label>Mevcut parola<input type="password" name="password" required></label>
+<label>Yeni parola (isteğe bağlı)<input type="password" name="yeni" autocomplete="new-password" minlength="8" maxlength="100"></label>
+<button>Kaydet</button></form></section>

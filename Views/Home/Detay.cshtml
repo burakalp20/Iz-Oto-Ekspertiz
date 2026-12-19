@@ -1,0 +1,54 @@
+@model Randevu
+@{
+var r=Model;var id=r.RandevuId;
+ViewData["Title"]="Randevu "+id;
+var car=Db.Rows<Arac>().Single(a=>a.AracId==r.AracId);
+var owner=Db.Rows<Musteri>().Single(m=>m.MusteriId==r.MusteriId);
+var u=Db.Rows<Kullanici>().Single(k=>k.KullaniciId==owner.KullaniciId);
+var p=Db.Rows<EkspertizPaketi>().Single(p=>p.PaketId==r.PaketId);
+var b=Db.Rows<Sube>().Single(b=>b.SubeId==r.SubeId);
+var o=Db.Rows<Odeme>().SingleOrDefault(o=>o.RandevuId==id);
+var result=Db.Rows<EkspertizSonuc>().SingleOrDefault(s=>s.RandevuId==id);
+var staff=!User.IsInRole("Musteri");
+}
+<a href="/Home/Panel" class="noPrint">← Randevular</a>
+<div id="report" data-id="@id">
+<div class="bar"><h1>İZ / @(result==null?"Randevu":"Ekspertiz raporu") #@id</h1><span class="tag" data-state="@r.Durum">@r.Durum</span></div>
+<div class="grid">
+<article><small>ARAÇ</small><h3>@car.Plaka</h3><p>@car.Marka @car.Model · @car.Yil</p>@car.Kilometre km · @car.YakitTuru</article>
+<article><small>RANDEVU</small><h3>@r.RandevuTarihi · @r.RandevuSaati.ToString("HH:mm")</h3>
+<p>@u.Ad @u.Soyad · @b.SubeAdi</p>@b.Adres</article>
+<article><small>@p.PaketAdi</small><h3>@((o?.Tutar??p.Fiyat).ToString("N2")) TL</h3>
+<p>@(o?.OdemeDurumu??"Ödeme bekleniyor") @o?.OdemeTarihi</p>
+@if(o?.OdemeTarihi!=null){<span>Tahsilat no #@o.OdemeId</span>}</article></div>
+@if(result!=null){
+var employee=Db.Rows<Personel>().Single(e=>e.PersonelId==result.PersonelId);
+var tech=Db.Rows<Kullanici>().Single(k=>k.KullaniciId==employee.KullaniciId);
+<article><small>GENEL DEĞERLENDİRME</small><h2>@result.GenelDurum</h2>
+<p>@result.Aciklama</p><b>@tech.Ad @tech.Soyad · @result.SonucTarihi</b></article>
+@foreach(var d in Db.Rows<EkspertizDetay>().Where(d=>d.SonucId==result.SonucId).OrderBy(d=>d.DetayId)){
+<div class="check"><b>@d.KontrolAdi</b><span>@d.Durum</span><span>@d.Aciklama</span></div>}
+}
+</div>
+<div class="actions noPrint">
+@if(result!=null||o?.OdemeTarihi!=null){
+<button id="pdf">PDF indir</button><button class="ghost" id="print">Yazdır</button>}
+@if(staff&&r.Durum=="Beklemede"){
+<form asp-action="Onay" asp-route-id="@id" method="post"><button>Onayla</button></form>}
+@if((r.Durum is "Beklemede" or "Onaylandı")&&o?.OdemeTarihi==null&&(staff||r.RandevuTarihi.ToDateTime(r.RandevuSaati)>Now)){
+<form asp-action="Iptal" asp-route-id="@id" method="post" data-confirm="Randevu iptal edilsin mi?"><button class="danger">Randevuyu iptal et</button></form>}
+</div>
+@if(staff&&(r.Durum is "Onaylandı" or "Tamamlandı")&&o?.OdemeTarihi==null){
+<article class="noPrint"><h3>Şubede ödeme</h3>
+<form asp-action="Tahsil" asp-route-id="@id" method="post" class="row" data-confirm="Ödemeyi aldığınızı onaylıyor musunuz?">
+<select name="yontem" aria-label="Tahsilat yöntemi"><option>Nakit</option><option>Kart</option><option>Havale</option></select><button>Tahsilatı kaydet</button></form></article>}
+@if(User.IsInRole("Personel")&&r.Durum=="Onaylandı"&&result==null){
+<section class="box noPrint"><h2>Kontrol sonuçları</h2><p>@p.Aciklama</p>
+<form method="post" asp-action="Sonuc" asp-route-id="@id" data-confirm="Rapor müşteriye yayımlanacak. Onaylıyor musunuz?">
+@foreach(var c in Checks){
+<div class="check"><b>@c</b>
+<select aria-label="@c" name="durum" required><option value="">Sonuç seçin</option>@foreach(var d in Results){<option>@d</option>}</select>
+<input name="detay" aria-label="@c notu" placeholder="Kontrol notu" maxlength="120"></div>}
+<label>Genel durum<select name="genel" required><option value="">Seçin</option>@foreach(var d in Results.Take(3)){<option>@d</option>}</select></label>
+<label>Değerlendirme<textarea name="notlar" required maxlength="600"></textarea></label>
+<button>Raporu yayımla</button></form></section>}

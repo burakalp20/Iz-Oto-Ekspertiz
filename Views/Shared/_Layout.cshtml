@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@ViewData["Title"] · İz Oto Ekspertiz</title>
+<link href="/css/site.css" rel="stylesheet" asp-append-version="true">
+<script defer src="/js/site.js" asp-append-version="true"></script>
+</head>
+<body>
+<header><nav>
+<a class="logo" href="/"><svg width="38" height="32" viewBox="0 0 38 32" fill="none" aria-hidden="true"><path d="M2 25L12 7H20L10 25ZM17 25L27 7H35L25 25Z" fill="currentColor"/></svg>İZ <span>EKSPERTİZ</span></a>
+@if(User.Identity!.IsAuthenticated){
+<a href="/Home/Panel">Randevular</a>
+@if(User.IsInRole("Musteri")){<a href="/Home/Araclar">Araçlarım</a>}else{<a href="/Home/Musteriler">Müşteriler</a>}
+@if(User.IsInRole("Admin")){<a href="/Home/Yonetim">Yönetim</a>}
+<a href="/Home/Hesap">Hesabım</a>
+<form method="post" asp-action="Cikis"><button class="ghost">Çıkış</button></form>
+}else{
+<a href="/#paketler">Paketler</a><a href="/#subeler">Şubeler</a><a href="/Home/Giris">Giriş yap</a><a class="btn" href="/Home/Kayit">Kayıt ol</a>
+}
+</nav></header>
+<main>
+@if(TempData["Notice"] is string msg){<div role="status">@msg</div>}
+@RenderBody()
+</main>
+<footer>İZ OTO EKSPERTİZ <span>© @Today.Year</span></footer>
+</body></html>

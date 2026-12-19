@@ -1,0 +1,25 @@
+@model List<Arac>
+@{ViewData["Title"]="Araçlarım";}
+<div class="bar"><h1>Araçlarım</h1>@if(Model.Count>0){<a class="btn" href="/Home/Yeni">Randevu al →</a>}</div>
+<div class="grid">
+@foreach(var a in Model.Append(new Arac())){
+var add=a.AracId==0;
+<article><h3>@(add?"Yeni araç":a.Plaka)</h3>
+@if(!add){<p>@a.Marka @a.Model · @a.Yil · @a.Kilometre km · @a.YakitTuru</p>}
+@if(add||!Db.Rows<Randevu>().Any(r=>r.AracId==a.AracId)){
+<details open="@add"><summary>@(add?"Araç bilgileri":"Düzenle")</summary>
+<form asp-action="AracKaydet" method="post">
+<input type="hidden" name="id" value="@a.AracId">
+<label>Plaka<input name="plaka" placeholder="41 ABC 123" required maxlength="20" value="@a.Plaka"></label>
+<label>Marka<input name="marka" required maxlength="50" value="@a.Marka"></label>
+<label>Model<input name="model" required maxlength="50" value="@a.Model"></label>
+<label>Yıl<input type="number" name="yil" min="1900" max="@(Today.Year+1)" required value="@a.Yil"></label>
+<label>Kilometre<input type="number" name="km" min="0" required value="@a.Kilometre"></label>
+<label>Yakıt<select name="yakit">
+@foreach(var f in new[]{"Benzin","Dizel","Elektrik","Hibrit","LPG","Diğer"}){<option selected="@(a.YakitTuru==f)">@f</option>}</select></label>
+<button>Kaydet</button></form>
+@if(!add){<form method="post" asp-action="AracSil" asp-route-id="@a.AracId" data-confirm="Araç kaldırılsın mı?"><button class="danger">Aracı kaldır</button></form>}
+</details>
+}else{<a href="/Home/Yeni?arac=@a.AracId">Randevu al →</a>}
+</article>}
+</div>

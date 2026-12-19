@@ -1,0 +1,9 @@
+@model List<Kullanici>
+@{ViewData["Title"]="Müşteriler";}
+<h1>Müşteriler</h1><form class="row" method="get"><input aria-label="Müşteri" name="q" value="@Context.Request.Query["q"]" placeholder="Ad, soyad veya e-posta"><button>Ara</button></form>
+@foreach(var u in Model){
+var mid=Db.Rows<Musteri>().Single(m=>m.KullaniciId==u.KullaniciId).MusteriId;
+<article><h3>@u.Ad @u.Soyad</h3><p>@u.Email · @u.Telefon</p>
+@foreach(var a in Db.Rows<Arac>().Where(a=>a.MusteriId==mid)){
+<a class="tag" href="/Home/Panel?q=@a.Plaka">@a.Plaka · @a.Marka @a.Model →</a>}
+</article>}

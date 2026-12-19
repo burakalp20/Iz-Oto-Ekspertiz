@@ -1,0 +1,30 @@
+@model List<Randevu>
+@{
+    ViewData["Title"]="Randevular";
+    var client=User.IsInRole("Musteri");
+    var ids=Model.Select(r=>r.AracId).ToArray();
+    var cars=Db.Rows<Arac>().Where(a=>ids.Contains(a.AracId)).ToDictionary(a=>a.AracId);
+    var branches=Db.Rows<Sube>().ToDictionary(b=>b.SubeId);
+    var packages=Db.Rows<EkspertizPaketi>().ToDictionary(p=>p.PaketId);
+}
+<small>@User.Identity!.Name · @(client?"Müşteri":User.IsInRole("Admin")?"Yönetici":"Personel")</small>
+<div class="bar"><h1>@(client?"Randevularım":"Randevu takibi")</h1>
+@if(client){<a class="btn" href="/Home/Yeni">+ Yeni randevu</a>}</div>
+<div class="grid stats">
+<article>Beklemede<strong>@Model.Count(r=>r.Durum=="Beklemede")</strong></article>
+<article>Onaylandı<strong>@Model.Count(r=>r.Durum=="Onaylandı")</strong></article>
+<article>Tamamlandı<strong>@Model.Count(r=>r.Durum=="Tamamlandı")</strong></article>
+</div>
+<form method="get" class="row">
+<input name="q" placeholder="Plaka ara" aria-label="Plaka" value="@Context.Request.Query["q"]">
+<select name="durum" aria-label="Durum"><option value="">Tüm durumlar</option>
+@foreach(var d in new[]{"Beklemede","Onaylandı","Tamamlandı","İptal"}){<option selected="@(Context.Request.Query["durum"]==d)">@d</option>}</select>
+<button>Filtrele</button><a href="/Home/Panel">Temizle</a></form>
+@if(Model.Count==0){<article>Gösterilecek randevu bulunamadı.</article>}
+@foreach(var r in Model){
+var a=cars[r.AracId];
+<a class="item" href="/Home/Detay/@r.RandevuId"><div><b>@a.Plaka</b><p>@a.Marka @a.Model</p></div>
+<div>@r.RandevuTarihi.ToString("dd MMM yyyy") · @r.RandevuSaati.ToString("HH:mm")<p>@branches[r.SubeId].SubeAdi / @packages[r.PaketId].PaketAdi</p></div>
+<span class="tag" data-state="@r.Durum">@r.Durum</span>
+<b>@(r.Durum=="Tamamlandı"?"Rapor":"Detay") →</b></a>
+}

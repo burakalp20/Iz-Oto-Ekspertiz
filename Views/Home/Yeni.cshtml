@@ -1,0 +1,33 @@
+@model List<TimeOnly>
+@{
+ViewData["Title"]="Yeni randevu";
+int uid=int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+var mid=Db.Rows<Musteri>().Single(m=>m.KullaniciId==uid).MusteriId;
+DateOnly day=ViewBag.Day;
+int branch=ViewBag.Branch;
+int? car=ViewBag.Car,package=ViewBag.Package;
+}
+<h1>Yeni randevu</h1>
+<section class="box">
+<form method="get" id="selection">
+<div class="grid">
+<label>Araç<select name="arac">
+@foreach(var a in Db.Rows<Arac>().Where(a=>a.MusteriId==mid)){<option selected="@(a.AracId==car)" value="@a.AracId">@a.Plaka · @a.Marka @a.Model</option>}</select></label>
+<label>Paket<select name="paket">
+@foreach(var p in Db.Rows<EkspertizPaketi>().OrderBy(p=>p.Fiyat)){<option selected="@(p.PaketId==package)" value="@p.PaketId">@p.PaketAdi · @p.Fiyat.ToString("N2") TL</option>}</select></label>
+<label>Şube<select name="sube">
+@foreach(var b in Db.Rows<Sube>()){<option selected="@(b.SubeId==branch)" value="@b.SubeId">@b.SubeAdi</option>}</select></label>
+<label>Tarih<input type="date" name="tarih" min="@Today.ToString("yyyy-MM-dd")" max="@Today.AddDays(90).ToString("yyyy-MM-dd")" required value="@day.ToString("yyyy-MM-dd")"></label>
+</div><noscript><button>Saatleri getir</button></noscript>
+</form>
+<form asp-action="Rezervasyon" method="post" id="booking">
+<input type="hidden" name="sube" value="@branch"><input type="hidden" name="tarih" value="@day.ToString("yyyy-MM-dd")">
+<input type="hidden" name="arac" value="@(car??Db.Rows<Arac>().Where(a=>a.MusteriId==mid).Select(a=>a.AracId).First())">
+<input type="hidden" name="paket" value="@(package??Db.Rows<EkspertizPaketi>().OrderBy(p=>p.Fiyat).First().PaketId)">
+<h2>@day.ToString("dd MMMM dddd")</h2><p>Şube saatleri Türkiye saatine göredir. Gri saatler kullanılamaz.</p>
+<div class="slots">
+@for(int h=9;h<=17;h++){
+var time=new TimeOnly(h,0);
+<label><input type="radio" name="saat" value="@h" disabled="@(Model.Contains(time)||day.ToDateTime(time)<=Now)" required><span>@time.ToString("HH:mm")</span></label>}
+</div>
+<button>Randevuyu oluştur →</button></form></section>

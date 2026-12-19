@@ -1,0 +1,26 @@
+@{ViewData["Title"]="Ana sayfa";}
+<section class="hero">
+<div><small>OTO EKSPERTİZ</small><h1>Aracınızı yakından tanıyın.</h1>
+<p>Paketinizi seçin, uygun saati ayırtın. Ekspertiz tamamlandığında tüm kontrol sonuçlarına hesabınızdan ulaşın.</p>
+<a class="btn" href="@(User.Identity!.IsAuthenticated?User.IsInRole("Musteri")?"/Home/Yeni":"/Home/Panel":"/Home/Kayit")">@(User.Identity.IsAuthenticated&&!User.IsInRole("Musteri")?"Panele git":"Randevu al") →</a>
+<a class="link" href="/Home/Panel">Sonuçlarım</a></div>
+<svg viewBox="0 0 500 310" aria-hidden="true" fill="none" stroke="#adff86" stroke-width="2">
+<defs><pattern id="net" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" stroke="#ffffff17" stroke-width="1"/></pattern>
+<linearGradient id="paint" x2="0" y2="1"><stop stop-color="#71928c"/><stop offset=".5" stop-color="#294546"/><stop offset="1" stop-color="#12272a"/></linearGradient></defs>
+<rect width="500" height="310" fill="url(#net)" stroke="none"/>
+<g stroke="#71928c" stroke-width="1"><path d="M10 220H490M102 54V265M389 54V265M28 240H468M28 232V248M468 232V248"/></g>
+<path fill="url(#paint)" stroke="#d0eee9" d="M31 191L41 153Q50 143 132 132L197 89Q221 74 315 84L393 127L450 136L464 157L459 196L435 200Q427 139 388 144Q347 145 342 201H149Q145 144 103 144Q60 143 57 197Z"/>
+<path fill="#0b2024" stroke="#a3c4bc" d="M155 130L207 96Q218 88 254 90L253 127ZM265 90L307 92L365 125L269 127Z"/>
+<path stroke="#b8d2d1" stroke-width="1.4" d="M149 142L340 136M252 128L254 194M209 149H228M311 146H327M161 188H332M71 168L39 172M421 148L457 151"/>
+@foreach(var x in new[]{103,389}){<g transform="translate(@x 186)"><circle r="35" fill="#102527" stroke="#97b1af" stroke-width="5"/><circle r="23"/><circle r="6"/><path d="M0-22V-6M0 6V22M-22 0H-6M6 0H22M-15-15L-5-5M15 15L5 5M15-15L5-5M-15 15L-5 5"/></g>}
+<path d="M21 62V37H46M455 37H480V62M21 252V277H46M455 277H480V252"/>
+<path d="M137 128L94 69H43M321 142L353 55H427"/><circle cx="137" cy="128" r="5" fill="#adff86"/><circle cx="321" cy="142" r="5" fill="#adff86"/>
+</svg></section>
+<h2 id="paketler">Ekspertiz paketleri</h2>
+<div class="grid">
+@foreach(var p in Db.Rows<EkspertizPaketi>().OrderBy(p=>p.Fiyat)){
+<article><h3>@p.PaketAdi</h3><p>@p.Aciklama</p><strong>@p.Fiyat.ToString("N2") TL</strong>
+@if(User.IsInRole("Musteri")){<a href="/Home/Yeni?paket=@p.PaketId">Seç →</a>}
+</article>}
+</div><h2 id="subeler">Şubeler</h2><div class="grid">
+@foreach(var b in Db.Rows<Sube>()){<article><h3>@b.SubeAdi</h3><p>@b.Adres</p>@b.Telefon</article>}</div>

@@ -39,18 +39,20 @@ flowchart TD
 
 ### Kaynak koddan çalıştırma
 
-.NET 9 SDK kurulu bir bilgisayarda `OtoEkspertizRandevuSistemi.csproj` dosyasının bulunduğu klasörde terminal açın. ZIP paketini kullanıyorsanız bu klasör `Kaynak` dizinidir.
+.NET 9 SDK ve Git kurulu bir bilgisayarda aşağıdaki komutları çalıştırın. GitHub üzerinden ZIP indirdiyseniz arşivi çıkarın ve proje klasöründe `dotnet restore` adımından başlayın.
 
 ```powershell
+git clone https://github.com/burakalp20/Iz-Oto-Ekspertiz.git
+cd Iz-Oto-Ekspertiz
 dotnet restore
 dotnet run --no-launch-profile --urls http://localhost:5141
 ```
 
 Tarayıcıdan [http://localhost:5141](http://localhost:5141) adresine gidin. Varsayılan yerel modda SQL Server kurulumu gerekmez.
 
-### Hazır Windows paketini çalıştırma
+### Windows’ta kısayol
 
-ASP.NET Core Runtime 9 veya .NET 9 SDK kurulu olmalıdır. ZIP arşivini yazılabilir bir klasöre çıkarın, ana dizindeki `Baslat.bat` dosyasını çalıştırın ve konsolu açık bırakın. Uygulamayı durdurmak için konsolda `Ctrl+C` kullanın.
+.NET 9 SDK ile proje kökündeki `Baslat.bat` dosyasını çalıştırabilirsiniz. Konsolu açık tutun. Uygulamayı durdurmak için `Ctrl+C` kullanın.
 
 > [!IMPORTANT]
 > İlk açılışta **admin@oto.local** hesabı için rastgele bir parola oluşturulur. Parola konsolda yalnızca bir kez gösterilir. Parolayı kaydedin ve ilk girişte **Hesabım** sayfasından değiştirin.
@@ -75,11 +77,11 @@ Yayımlanan rapor uygulama üzerinden değiştirilemez. Yayımlamadan önce kont
 | `Local` | Tek bilgisayarda geliştirme ve tanıtım | Çalıştırılan uygulamanın `Data/records.json` dosyası |
 | `SqlServer` | SQL Server ile ilişkisel veri saklama | `ConnectionStrings.DefaultConnection` ile seçilen veritabanı |
 
-Kaynak koddan çalıştırılan sürüm ve hazır sürüm ayrı `Data` klasörleri kullanır. Yerel moddan SQL Server’a geçildiğinde kayıtlar kendiliğinden taşınmaz.
+Yerel moddan SQL Server’a geçildiğinde kayıtlar kendiliğinden taşınmaz.
 
 ### SQL Server kurulumu
 
-Uygulamayı durdurun. Kaynak kodla çalışıyorsanız proje kökündeki, hazır sürümle çalışıyorsanız `Yayin` dizinindeki `appsettings.json` dosyasında aşağıdaki alanları güncelleyin. Diğer ayarları koruyun.
+Uygulamayı durdurun. Proje kökündeki `appsettings.json` dosyasında aşağıdaki alanları güncelleyin. Diğer ayarları koruyun.
 
 ```json
 {
@@ -114,7 +116,7 @@ Uygulamayı durdurun. Kaynak kodla çalışıyorsanız proje kökündeki, hazır
 
 ## Testler
 
-Hazır pakette `Test.bat` dosyasını çalıştırın. Kaynak kod için proje dizininde şu komutu kullanın.
+Windows’ta `Test.bat` dosyasını çalıştırın. Kaynak kod için proje dizininde şu komutu kullanın.
 
 ```powershell
 dotnet run --no-launch-profile -- --self-test
